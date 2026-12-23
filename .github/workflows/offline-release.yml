@@ -1,0 +1,20 @@
+name: Publish the full Mạch offline file
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify and attach the unmodified HTML
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          file=Mach-Gia-su-IT1.html
+          curl --fail --silent --show-error --location --retry 3 --output "$file" "https://raw.githubusercontent.com/$GH_REPO/$GITHUB_SHA/$file"
+          echo "22ee4c8f921e8e3ea47de7d8422d2021a30ab8f9c5d9c1b624b7909dd45382f5  $file" | sha256sum --check
+          gh release create v2.0.0 "$file" --target "$GITHUB_SHA" --title 'Mạch · Gia sư English for IT 1' --notes 'Tải Mach-Gia-su-IT1.html trong mục Assets. Bản đầy đủ dùng ngoại tuyến gồm 110 bài chính, 31 bài vận dụng và 1.490 đoạn âm thanh. Mở tệp đã tải bằng trình duyệt để học.'
